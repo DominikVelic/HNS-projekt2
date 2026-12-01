@@ -6,7 +6,7 @@ from hns_projekt2.train.config import choose_device, seed_everything
 import pandas as pd
 
 from hns_projekt2.train.loaders import make_loaders
-from hns_projekt2.train.models import MODELS_KEYS, build_model
+from hns_projekt2.train.models import MODELS_KEYS, YOLOClassifier, build_model
 
 
 def run_epoch(model: torch.nn.Module, loader, device, criterion, optimizer=None, scaler=None):
@@ -76,5 +76,10 @@ def train_model(model_key: str, data_root: Path, out_dir: Path, epochs: int, bat
         cm = confusion_matrix(labels, preds)
         print(f"test acc {te_acc:.4f}\n{report}\n{cm}")
         (out / "test_report.txt").write_text(f"{report}\n{cm}\n")
+
+    # best.pt is a state_dict (for our own loop); YOLO() needs its own checkpoint format
+    if isinstance(model, YOLOClassifier):
+        model.load_state_dict(torch.load(out / "best.pt", map_location=device))
+        model.save_ultralytics(out / "best_yolo.pt", classes)
 
 

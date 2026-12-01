@@ -1,5 +1,11 @@
+from copy import deepcopy
+from datetime import datetime
+from pathlib import Path
+
+import torch
 from torch import nn
 import timm
+from ultralytics import __version__ as ULTRALYTICS_VERSION
 from ultralytics import YOLO
 from ultralytics.nn.tasks import ClassificationModel
 
@@ -47,6 +53,23 @@ class YOLOClassifier(nn.Module):
         out = self.net(x)
         # Classify head returns logits in train mode, (probs, logits) in eval mode
         return out[1] if isinstance(out, tuple) else out
+
+    def save_ultralytics(self, path: Path, class_names: list[str]):
+        """Save in Ultralytics' checkpoint format so YOLO(path) can load it (camera, `yolo predict`).
+
+        A state_dict only holds tensors; YOLO() needs the whole module under the "model" key.
+        """
+        net = deepcopy(self.net).half()                    # copy: don't turn the training model into fp16
+        net.names = dict(enumerate(class_names))           # reshape_outputs keeps the 1000 ImageNet names
+        net.args = {"task": "classify", "imgsz": YOLO_DATA_CFG["input_size"][-1]}
+        for p in net.parameters():
+            p.requires_grad = False
+        torch.save({
+            "model": net,
+            "train_args": net.args,
+            "date": datetime.now().isoformat(),
+            "version": ULTRALYTICS_VERSION,
+        }, path)
 
 
 def build_model(key, num_classes: int = 2, pretrained: bool = True):

@@ -11,9 +11,11 @@ def make_loaders(data_root: Path, cfg: dict, batch_size: int, num_workers: int):
     # (YOLO uses no mean/std, MobileViT uses 256px), so cfg comes from build_model.
     train_tf = timm.data.create_transform(
         **cfg, is_training=True,
-        scale=(0.75, 1.0),   # timm's default (0.08, 1) can crop the mask out of the face
+        scale=(0.4, 1.0),                       # varied framing / distance, like a webcam
         hflip=0.5,
-        color_jitter=0.15,
+        color_jitter=(0.4, 0.4, 0.4, 0.5),      # brightness, contrast, saturation, HUE (0.5 = full colour wheel)
+        grayscale_prob=0.2,                     # sometimes no colour at all → must use shape
+        gaussian_blur_prob=0.2,
     )
     eval_tf = timm.data.create_transform(**cfg, is_training=False)
 

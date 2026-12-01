@@ -20,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 train = "hns_projekt2.train.main:main"
+summary = "hns_projekt2.train.summary:main"
 camera = "hns_projekt2.camera.main:main"
 
 [build-system]
