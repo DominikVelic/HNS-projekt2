@@ -27,6 +27,7 @@ def split_by_face(
     random.shuffle(ids)
     if slice:
         ids = ids[:slice]
+    print(f"Total amount of face ids: {len(ids)}")
 
     # 2. split the IDs, then map each ID to its split index, 0=train, 1=val, 2=test
     id_to_split = {
@@ -57,6 +58,7 @@ def prepare_dataset(dataset_root: Path, split: Split = (70, 15, 15), slice: int 
     dataset_path = (dataset_root.parent / "dataset").resolve()
     # Ensure we start creating the dataset from scratch, so nothing is misplaced
     if dataset_path.exists() and recreate:
+        print("Removing existing dataset...")
         shutil.rmtree(dataset_path)
     elif dataset_path.exists() and not recreate:
         print(f"Dataset at: {dataset_path} already exists, set recreate to true to remove existing dataset and recreate it...")
@@ -64,10 +66,12 @@ def prepare_dataset(dataset_root: Path, split: Split = (70, 15, 15), slice: int 
 
     dataset_path.mkdir()
 
+    print("Reading all images...")
     cmfd_paths = sorted([p for p in (dataset_root / "cmfd").rglob("*") if p.suffix.lower() in (".jpg", ".png", ".jpeg")])
     imfd_paths = sorted([p for p in (dataset_root / "imfd").rglob("*") if p.suffix.lower() in (".jpg", ".png", ".jpeg")])
 
     total_size = len(cmfd_paths) + len(imfd_paths)
+    print(f"Total size of images: {total_size}")
 
     y_splits = ["train", "val"] 
     if len(split) == 3:
@@ -85,8 +89,11 @@ def prepare_dataset(dataset_root: Path, split: Split = (70, 15, 15), slice: int 
             for p in groups[i]: # "train" -> 1, all paths
                 if symlink:
                     dst = dataset_path / y_split / y_class / p.name
-                    dst.symlink_to(p.resolve())
+                    pt = p.resolve()
+                    dst.symlink_to(pt)
+                    print(f"Creating symlinks {dst} -> {pt}")
                 else:
-                    dst = dataset_path / y_split / y_class
-                    p.copy_into(dst.resolve())
+                    dst = (dataset_path / y_split / y_class).resolve()
+                    p.copy_into(dst)
+                    print(f"Copying {p} -> {dst}")
 

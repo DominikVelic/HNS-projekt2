@@ -1,5 +1,7 @@
-Hlboké neurónové siete 2026
-Projekt č. 2
+### Hlboké neurónové siete 2026
+
+## Projekt č. 2
+
 V projekte 2 budete vytvárať CNN, ViT a hybridné modely pre úlohy rozpoznávania na datasetoch
 tvárí, gest, hlasových povelov, medicínskych dát, atď. Na úlohu navrhnite viacero typov modelov, čo
 najlepšou úspešnosťou. Pre vyhodnotenie úspešnosti klasifikácie realizujte 5 trénovaní. Pre
@@ -13,7 +15,8 @@ otestujte na kamere (mikrofóne) a dotrénujte model pre zlepšenie výsledkov n
 testovacie vzorky vykonajte vizualizáciu rozhodovania modelov. (napr. GradCAM metóda)
 HMI aplikácie
 Repozitár – oblasť HMI aplikácií: https://github.com/STU-FEI-OUI/KEGA-Pracovisko2
-Skupina 1: Kontrola nasadeného rúška
+
+***Skupina 1: Kontrola nasadeného rúška***
  Rozpoznávanie dobre nasadeného rúška – 2 skupiny (dobre nasadené, zle nasadené) alebo 3
 skupiny (bez rúška, zle nasadené, dobre nasadené) https://github.com/cabani/MaskedFace-Net.
 Porovnať rôzne modely (aspoň 3), najlepší model aplikovať na kameru a urobiť testovanie
